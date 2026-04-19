@@ -40,7 +40,7 @@ namespace TestsGenerator.Core
                     var testCode = generator.Generate(classInfo);
                     generatedFiles.Add(new GeneratedFile
                     {
-                        FileName = $"{classInfo.Name}Test.cs",
+                        FileName = $"{classInfo.Name}Tests.cs",
                         SourceCode = testCode
                     });
                 }
@@ -64,12 +64,12 @@ namespace TestsGenerator.Core
 
             foreach (var file in sourceFiles)
             {
-                readBlock.Post(file);
+                await readBlock.SendAsync(file);
             }
 
             readBlock.Complete();
 
-            await writeBlock.Completion;
+            await Task.WhenAll(readBlock.Completion, generateBlock.Completion, writeBlock.Completion);
         }
 
         private class GeneratedFile
